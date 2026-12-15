@@ -32,7 +32,7 @@ public class Bill {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal unitsConsumed; // e.g., 50
 
-    // Locked snapshot of charges at the time of calculation
+    // charges for the time of calculation
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal meterRent;
 
