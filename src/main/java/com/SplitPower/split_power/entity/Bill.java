@@ -1,31 +1,56 @@
 package com.SplitPower.split_power.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
+
+import java.math.BigDecimal;
+import java.time.YearMonth;
 
 @Entity
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
+@Table(uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"consumer_id", "billing_period"})
+})
+@Getter
+@Setter
+@NoArgsConstructor @AllArgsConstructor
 public class Bill {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long billId;
+    private Long id;
+
+    @Column(name = "billing_period", nullable = false)
+    private YearMonth billingPeriod; // Formats to "December 2026"
+
+    // Meter readings
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal prevMonthUnits;
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal currentMonthUnits;
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal unitsConsumed; // e.g., 50
+
+    // Locked snapshot of charges at the time of calculation
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal meterRent;
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal demandCharge;
+
+    @Column(nullable = false, precision = 5, scale = 2)
+    private BigDecimal dutyPercentage;
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal extraUnits;
+
+    // Final Total bill
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal totalAmount;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "consumer_id", nullable = false)
     private Consumer consumer;
-
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "calculation_id", nullable = false)
-    private Calculation calculation;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "consumerDetails_id", nullable = false)
-    private ConsumerDetails consumerDetails;
-
-    
 }
+
