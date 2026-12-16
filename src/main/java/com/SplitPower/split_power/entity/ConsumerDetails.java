@@ -1,16 +1,15 @@
 package com.SplitPower.split_power.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.math.BigDecimal;
 
 @Entity
-@Data
-@AllArgsConstructor
+@Getter
+@Setter
 @NoArgsConstructor
+@AllArgsConstructor
 public class ConsumerDetails {
 
     @Id
@@ -18,14 +17,14 @@ public class ConsumerDetails {
     private Long id;
 
     @Column(nullable = false, precision = 10, scale = 2)
-    private BigDecimal meterCharge = BigDecimal.ZERO;
+    private BigDecimal meterRentCharge = BigDecimal.ZERO;
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal demandCharge = BigDecimal.ZERO;
 
-    @Column(nullable = false, precision = 10, scale = 2)
-    private BigDecimal dutyCharge = BigDecimal.ZERO;
+    @Column(nullable = false, precision = 5, scale = 2)
+    private BigDecimal dutyPercentage = BigDecimal.ZERO; // e.g., 4.00 for 4%
 
     @Column(nullable = false, precision = 10, scale = 2)
-    private BigDecimal extraUnits = BigDecimal.ZERO;
+    private BigDecimal extraFixedUnits = BigDecimal.ZERO; // e.g., 5.00 or -10.00
 }
