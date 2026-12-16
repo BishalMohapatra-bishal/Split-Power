@@ -12,7 +12,8 @@ import java.time.YearMonth;
 })
 @Getter
 @Setter
-@NoArgsConstructor @AllArgsConstructor
+@NoArgsConstructor
+@AllArgsConstructor
 public class Bill {
 
     @Id
@@ -20,7 +21,7 @@ public class Bill {
     private Long id;
 
     @Column(name = "billing_period", nullable = false)
-    private YearMonth billingPeriod; // Formats to "December 2026"
+    private YearMonth billingPeriod;
 
     // Meter readings
     @Column(nullable = false, precision = 10, scale = 2)
@@ -44,6 +45,12 @@ public class Bill {
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal extraUnits;
+
+    @Column(name = "energy_charge", nullable = false, precision = 10, scale = 2)
+    private BigDecimal energyCharge;
+
+    @Column(name = "duty_amount", nullable = false, precision = 10, scale = 2)
+    private BigDecimal dutyAmount;
 
     // Final Total bill
     @Column(nullable = false, precision = 10, scale = 2)
