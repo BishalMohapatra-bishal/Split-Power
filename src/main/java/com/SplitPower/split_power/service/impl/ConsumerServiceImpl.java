@@ -52,9 +52,31 @@ public class ConsumerServiceImpl implements IConsumerService {
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public ConsumerResponse updateConsumerDetails(Long consumerId, ConsumerDetailsRequest detailsRequest) {
-        return null;
+    public ConsumerResponse updateConsumerDetails(
+            Long consumerId,
+            ConsumerDetailsRequest detailsRequest) {
+
+        Consumer consumer = consumerRepository.findById(consumerId)
+                .orElseThrow(() -> new RuntimeException("No consumer found with id: " + consumerId));
+
+        ConsumerDetails details = consumer.getConsumerDetails();
+        if (details == null) {
+            details = new ConsumerDetails();
+            consumer.setConsumerDetails(details);
+        }
+
+        BigDecimal signedExtraUnits = toSignedExtraUnits(
+                detailsRequest.extraFixedUnits(),
+                detailsRequest.extraUnitOperation()
+        );
+
+        details.setMeterRentCharge(scale2(detailsRequest.meterRentCharge()));
+        details.setDemandCharge(scale2(detailsRequest.demandCharge()));
+        details.setDutyPercentage(scale2(detailsRequest.dutyPercentage()));
+        details.setExtraFixedUnits(signedExtraUnits);
+
+        Consumer saved = consumerRepository.save(consumer);
+        return toConsumerResponse(saved, List.of());
     }
 
     @Override
