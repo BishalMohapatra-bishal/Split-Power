@@ -1,19 +1,54 @@
 package com.SplitPower.split_power.service.impl;
 
+import com.SplitPower.split_power.dtos.BillResponse;
 import com.SplitPower.split_power.dtos.ConsumerDetailsRequest;
 import com.SplitPower.split_power.dtos.ConsumerResponse;
 import com.SplitPower.split_power.dtos.CreateConsumerRequest;
+import com.SplitPower.split_power.entity.Consumer;
+import com.SplitPower.split_power.entity.ConsumerDetails;
+import com.SplitPower.split_power.repository.ConsumerRepository;
 import com.SplitPower.split_power.service.IConsumerService;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
-
+@Service
+@RequiredArgsConstructor
 public class ConsumerServiceImpl implements IConsumerService {
+
+    private final ConsumerRepository consumerRepository;
+
     @Override
-    public ConsumerResponse createConsumer(CreateConsumerRequest consumerRequest,
-                                           ConsumerDetailsRequest detailsRequest) {
-        return null;
+    @Transactional
+    public ConsumerResponse createConsumer(
+            CreateConsumerRequest consumerReq,
+            ConsumerDetailsRequest detailsReq) {
+
+        if (consumerRepository.existsByConsumerNameIgnoreCase(consumerReq.consumerName().trim())) {
+            throw new IllegalArgumentException("Consumer already exists with name: " +
+                    consumerReq.consumerName());
+        }
+
+        BigDecimal signedExtraUnits = toSignedExtraUnits(
+                detailsReq.extraFixedUnits(),
+                detailsReq.extraUnitOperation()
+        );
+
+        ConsumerDetails details = new ConsumerDetails();
+        details.setMeterRentCharge(detailsReq.meterRentCharge());
+        details.setDemandCharge(detailsReq.demandCharge());
+        details.setDutyPercentage(detailsReq.dutyPercentage());
+        details.setExtraFixedUnits(signedExtraUnits);
+
+        Consumer consumer = new Consumer();
+        consumer.setConsumerName(consumerReq.consumerName().trim());
+        consumer.setConsumerDetails(details);
+
+        Consumer saved = consumerRepository.save(consumer);
+        return toConsumerResponse(saved, List.of());
     }
 
     @Override
@@ -23,16 +58,22 @@ public class ConsumerServiceImpl implements IConsumerService {
 
     @Override
     public ConsumerResponse getConsumerById(Long consumerId) {
-        return null;
+        Consumer dbConsumer = consumerRepository.findById(consumerId)
+                .orElseThrow(() -> new RuntimeException("No consumer found with id: " + consumerId));
+        return toConsumerResponse(dbConsumer, List.of());
     }
 
     @Override
     public List<ConsumerResponse> getAllConsumers() {
-        return List.of();
+        List<Consumer> consumerList = consumerRepository.findAll();
+        return consumerList.stream().map(con -> toConsumerResponse(con, List.of())).toList();
     }
 
     @Override
     public void deleteConsumer(Long consumerId) {
+        Consumer dbConsumer = consumerRepository.findById(consumerId)
+                .orElseThrow(() -> new RuntimeException("No consumer found with id: " + consumerId));
+        consumerRepository.delete(dbConsumer);
 
     }
 
@@ -54,4 +95,59 @@ public class ConsumerServiceImpl implements IConsumerService {
                     : magnitude.negate();
         };
     }
+
+    public record ExtraUnitDisplay(
+            ConsumerDetailsRequest.ExtraUnitOperation operation,
+            BigDecimal magnitude
+    ) {}
+
+    public ExtraUnitDisplay fromSignedExtraUnits(BigDecimal signedExtraUnits) {
+        BigDecimal value = (signedExtraUnits != null)
+                ? signedExtraUnits.setScale(2, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+
+        if (value.compareTo(BigDecimal.ZERO) < 0) {
+            return new ExtraUnitDisplay(
+                    ConsumerDetailsRequest.ExtraUnitOperation.SUBTRACT,
+                    value.abs()
+            );
+        }
+
+        return new ExtraUnitDisplay(
+                ConsumerDetailsRequest.ExtraUnitOperation.ADD,
+                value
+        );
+    }
+
+    public ConsumerResponse toConsumerResponse(Consumer consumer, List<BillResponse> billResponses) {
+        if (consumer == null) {
+            return null;
+        }
+
+        ConsumerDetails details = consumer.getConsumerDetails();
+
+        BigDecimal meterRent = scale2(details != null ? details.getMeterRentCharge() : null);
+        BigDecimal demandCharge = scale2(details != null ? details.getDemandCharge() : null);
+        BigDecimal dutyPercentage = scale2(details != null ? details.getDutyPercentage() : null);
+        BigDecimal signedExtraUnits = scale2(details != null ? details.getExtraFixedUnits() : null);
+
+        ExtraUnitDisplay extraDisplay = fromSignedExtraUnits(signedExtraUnits);
+
+        return new ConsumerResponse(
+                consumer.getId(),
+                consumer.getConsumerName(),
+                meterRent,
+                demandCharge,
+                dutyPercentage,
+                signedExtraUnits,
+                extraDisplay.operation(),
+                extraDisplay.magnitude(),
+                billResponses != null ? billResponses : List.of()
+        );
+    }
+
+    private BigDecimal scale2(BigDecimal value) {
+        return (value != null ? value : BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
+    }
+
 }
