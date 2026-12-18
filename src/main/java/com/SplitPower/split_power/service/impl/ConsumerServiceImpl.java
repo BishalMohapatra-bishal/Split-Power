@@ -52,6 +52,7 @@ public class ConsumerServiceImpl implements IConsumerService {
     }
 
     @Override
+    @Transactional
     public ConsumerResponse updateConsumerDetails(
             Long consumerId,
             ConsumerDetailsRequest detailsRequest) {
