@@ -8,9 +8,9 @@ import com.SplitPower.split_power.entity.Consumer;
 import com.SplitPower.split_power.entity.ConsumerDetails;
 import com.SplitPower.split_power.repository.ConsumerRepository;
 import com.SplitPower.split_power.service.IConsumerService;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -52,11 +52,13 @@ public class ConsumerServiceImpl implements IConsumerService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public ConsumerResponse updateConsumerDetails(Long consumerId, ConsumerDetailsRequest detailsRequest) {
         return null;
     }
 
     @Override
+    @Transactional(readOnly = true)
     public ConsumerResponse getConsumerById(Long consumerId) {
         Consumer dbConsumer = consumerRepository.findById(consumerId)
                 .orElseThrow(() -> new RuntimeException("No consumer found with id: " + consumerId));
@@ -64,6 +66,7 @@ public class ConsumerServiceImpl implements IConsumerService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<ConsumerResponse> getAllConsumers() {
         List<Consumer> consumerList = consumerRepository.findAll();
         return consumerList.stream().map(con -> toConsumerResponse(con, List.of())).toList();
