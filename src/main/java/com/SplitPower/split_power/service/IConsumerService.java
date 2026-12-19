@@ -16,5 +16,5 @@ public interface IConsumerService {
 
     List<ConsumerResponse> getAllConsumers();
 
-    void deleteConsumer(Long consumerId);
+    void deleteConsumerById(Long consumerId);
 }
