@@ -96,7 +96,7 @@ public class ConsumerServiceImpl implements IConsumerService {
     }
 
     @Override
-    public void deleteConsumer(Long consumerId) {
+    public void deleteConsumerById(Long consumerId) {
         Consumer dbConsumer = consumerRepository.findById(consumerId)
                 .orElseThrow(() -> new RuntimeException("No consumer found with id: " + consumerId));
         consumerRepository.delete(dbConsumer);
