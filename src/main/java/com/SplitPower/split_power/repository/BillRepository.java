@@ -15,4 +15,6 @@ public interface BillRepository extends JpaRepository<Bill, Long> {
 
     Optional<Bill> findByIdAndConsumerId(Long id, Long consumerId);
 
+    List<Bill> findByConsumerIdOrderByBillingPeriodDesc(Long consumerId);
+
 }
