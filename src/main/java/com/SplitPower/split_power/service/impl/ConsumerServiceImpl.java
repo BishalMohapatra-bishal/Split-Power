@@ -6,6 +6,8 @@ import com.SplitPower.split_power.dtos.ConsumerResponse;
 import com.SplitPower.split_power.dtos.CreateConsumerRequest;
 import com.SplitPower.split_power.entity.Consumer;
 import com.SplitPower.split_power.entity.ConsumerDetails;
+import com.SplitPower.split_power.exception.ConsumerAlreadyExistException;
+import com.SplitPower.split_power.exception.ConsumerNotFoundException;
 import com.SplitPower.split_power.repository.ConsumerRepository;
 import com.SplitPower.split_power.service.IConsumerService;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +30,7 @@ public class ConsumerServiceImpl implements IConsumerService {
             ConsumerDetailsRequest detailsReq) {
 
         if (consumerRepository.existsByConsumerNameIgnoreCase(consumerReq.consumerName().trim())) {
-            throw new IllegalArgumentException("Consumer already exists with name: " +
+            throw new ConsumerAlreadyExistException("Consumer already exists with name: " +
                     consumerReq.consumerName());
         }
 
@@ -58,7 +60,7 @@ public class ConsumerServiceImpl implements IConsumerService {
             ConsumerDetailsRequest detailsRequest) {
 
         Consumer consumer = consumerRepository.findById(consumerId)
-                .orElseThrow(() -> new RuntimeException("No consumer found with id: " + consumerId));
+                .orElseThrow(() -> new ConsumerNotFoundException("No consumer found with id: " + consumerId));
 
         ConsumerDetails details = consumer.getConsumerDetails();
         if (details == null) {
@@ -84,7 +86,7 @@ public class ConsumerServiceImpl implements IConsumerService {
     @Transactional(readOnly = true)
     public ConsumerResponse getConsumerById(Long consumerId) {
         Consumer dbConsumer = consumerRepository.findById(consumerId)
-                .orElseThrow(() -> new RuntimeException("No consumer found with id: " + consumerId));
+                .orElseThrow(() -> new ConsumerNotFoundException("No consumer found with id: " + consumerId));
         return toConsumerResponse(dbConsumer, List.of());
     }
 
@@ -98,7 +100,7 @@ public class ConsumerServiceImpl implements IConsumerService {
     @Override
     public void deleteConsumerById(Long consumerId) {
         Consumer dbConsumer = consumerRepository.findById(consumerId)
-                .orElseThrow(() -> new RuntimeException("No consumer found with id: " + consumerId));
+                .orElseThrow(() -> new ConsumerNotFoundException("No consumer found with id: " + consumerId));
         consumerRepository.delete(dbConsumer);
 
     }
