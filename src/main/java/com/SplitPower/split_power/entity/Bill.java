@@ -1,5 +1,6 @@
 package com.SplitPower.split_power.entity;
 
+import com.SplitPower.split_power.mapper.YearMonthAttributeConverter;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -20,7 +21,8 @@ public class Bill {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "billing_period", nullable = false)
+    @Convert(converter = YearMonthAttributeConverter.class)
+    @Column(name = "billing_period", length = 7, nullable = false)
     private YearMonth billingPeriod;
 
     // Meter readings
