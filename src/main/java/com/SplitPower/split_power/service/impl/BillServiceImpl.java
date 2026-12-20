@@ -5,6 +5,8 @@ import com.SplitPower.split_power.dtos.GenerateBillRequest;
 import com.SplitPower.split_power.entity.Bill;
 import com.SplitPower.split_power.entity.Consumer;
 import com.SplitPower.split_power.entity.ConsumerDetails;
+import com.SplitPower.split_power.exception.BillNotFoundException;
+import com.SplitPower.split_power.exception.ConsumerNotFoundException;
 import com.SplitPower.split_power.repository.BillRepository;
 import com.SplitPower.split_power.repository.ConsumerRepository;
 import com.SplitPower.split_power.service.IBillService;
@@ -113,12 +115,12 @@ public class BillServiceImpl implements IBillService {
 
     private Consumer findConsumerOrThrow(Long consumerId) {
         return consumerRepository.findById(consumerId)
-                .orElseThrow(() -> new IllegalArgumentException("Consumer not found with id: " + consumerId));
+                .orElseThrow(() -> new ConsumerNotFoundException("Consumer not found with id: " + consumerId));
     }
 
     private Bill findBillForConsumerOrThrow(Long consumerId, Long billId) {
         return billRepository.findByIdAndConsumerId(billId, consumerId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new BillNotFoundException(
                         "Bill " + billId + " not found for consumer " + consumerId
                 ));
     }
