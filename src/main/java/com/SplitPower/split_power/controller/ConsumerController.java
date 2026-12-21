@@ -3,6 +3,7 @@ package com.SplitPower.split_power.controller;
 import com.SplitPower.split_power.dtos.ConsumerDetailsRequest;
 import com.SplitPower.split_power.dtos.ConsumerResponse;
 import com.SplitPower.split_power.dtos.CreateConsumerAndDetailsRequest;
+import com.SplitPower.split_power.service.IConsumerService;
 import com.SplitPower.split_power.service.impl.ConsumerServiceImpl;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +17,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/consumer")
 public class ConsumerController {
-    private final ConsumerServiceImpl consumerService;
+    private final IConsumerService consumerService;
 
     @PostMapping
     public ResponseEntity<ConsumerResponse> createConsumer(
