@@ -33,9 +33,9 @@ public class BillController {
         return ResponseEntity.ok(billService.getBillsByConsumerId(consumerId));
     }
 
-    @GetMapping("/{cid}/{bid}")
-    public ResponseEntity<BillResponse> getBillById(@PathVariable Long cid, @PathVariable Long bid) {
-        return ResponseEntity.ok(billService.getBillById(cid, bid));
+    @GetMapping("/{consumerid}/{billid}")
+    public ResponseEntity<BillResponse> getBillById(@PathVariable Long consumerid, @PathVariable Long billid) {
+        return ResponseEntity.ok(billService.getBillById(consumerid, billid));
     }
 
     @DeleteMapping("/{consumerId}/{billId}")
