@@ -4,7 +4,6 @@ import com.SplitPower.split_power.dtos.ConsumerDetailsRequest;
 import com.SplitPower.split_power.dtos.ConsumerResponse;
 import com.SplitPower.split_power.dtos.CreateConsumerAndDetailsRequest;
 import com.SplitPower.split_power.service.IConsumerService;
-import com.SplitPower.split_power.service.impl.ConsumerServiceImpl;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
