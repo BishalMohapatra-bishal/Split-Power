@@ -13,7 +13,7 @@ public record GenerateBillRequest(
         YearMonth billPeriod,
 
         @NotNull(message = "Previous month is required")
-        @DecimalMin(value = "0,00", message = "Previous month unit cannot be negative")
+        @DecimalMin(value = "0.00", message = "Previous month unit cannot be negative")
         @Digits(integer = 8, fraction = 2)
         BigDecimal prevMonthUnit,
 
